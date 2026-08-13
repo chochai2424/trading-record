@@ -1,0 +1,24 @@
+21:06 i! 5c GS
+Order Information
+Status (As of 10 Apr 2026 - 09:03 PM)
+Matched & Settling
+Your sell order has been matched.
+The balance has been credited to
+your "Buying Power" for next
+investment, and will be returned to
+Withdrawable Balance within 1
+business day.
+Sell ACME = NASDAQ
+20.1234567 Share
+Price Executed Price
+Market Price 25.00 USD
+Total Credit
+Stock Amount 503.11 USD
+Commission Fee -0.93 USD
+Special Coupons
+@ Monthly Free Trade 0.93 USD
+VAT 7% 0.00 USD
+Reserved Fee
+SEC Fee -0.02 USD
+TAF Fee -0.01 USD
+Commission & VAT After No Commission

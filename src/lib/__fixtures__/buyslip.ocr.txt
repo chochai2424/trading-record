@@ -1,0 +1,23 @@
+21:06 st! 5G GS
+Order Information
+Status (As of 15 Mar 2026 - 09:10 PM)
+e Matched
+Your buy order has been matched
+with sell orders, and you have
+received all the shares.
+Buy ACME SNASDAQ
+100.00 USD
+Market Price
+Executed Price Shares
+20.50 USD 4.8750000
+Stock Amount 99.94 USD
+Commission Fee 0.15 USD
+Special Coupons
+@ Us Stock Coupon -0.08 USD
+VAT 7% 0.0052 USD
+Commission & VAT After * 836-USB 0.08 USD
+Discount
+Order Type s# Market Order
+Trading Hours Only Regular Hours
+Time in Force Day
+Submission Date 15 Mar 2026 - 09:10 PM
