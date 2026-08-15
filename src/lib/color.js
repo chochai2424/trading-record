@@ -53,7 +53,10 @@ export function voteOrderFromRGBA(rgba, stride = 4) {
 // Runnable as `node src/lib/color.js`. Synthetic pixels lock the decision logic;
 // the thresholds themselves were tuned on the real buy/sell slips (green≈639 vs
 // red≈11 → Buy; red≈584 vs green≈151 → Sell).
-if (import.meta.url === `file://${process?.argv?.[1]}`) {
+// `typeof process` guard first: in the browser bundle `process` is an
+// undeclared global, and `process?.…` would throw a ReferenceError at module
+// load (optional chaining doesn't save an *undeclared* name). typeof is safe.
+if (typeof process !== 'undefined' && import.meta.url === `file://${process.argv?.[1]}`) {
   // Build a flat RGBA array of `n` copies of [r,g,b].
   const fill = (n, [r, g, b]) => {
     const a = new Uint8ClampedArray(n * 4)
