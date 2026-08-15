@@ -1,7 +1,7 @@
 import { feeFromParts, suggestTotalCost, round2 } from './calc.js'
 
 // Pure slip-text parsing (no browser / no Tesseract) so it can be unit-tested.
-// Tuned against sample buy/sell slips — see __fixtures__ and calc.test.mjs.
+// Tuned against the real buy/sell slips — see __fixtures__ and calc.test.mjs.
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }
 const NUM = /-?\d[\d,]*(?:\.\d+)?/
@@ -16,7 +16,7 @@ function amountAfter(flat, labelRe) {
   return nm ? toNum(nm[0]) : null
 }
 
-/** "15 Mar 2026" -> "2026-03-15". Prefers Submission Date, else the Status "As of" date. */
+/** "31 Jul 2026" -> "2026-07-31". Prefers Submission Date, else the Status "As of" date. */
 function parseDate(flat) {
   const src = /Submission Date/i.test(flat) ? flat.slice(flat.search(/Submission Date/i)) : flat
   const m = src.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/)
@@ -39,12 +39,12 @@ function netCommissionVat(flat) {
 /**
  * Extract raw fields from OCR'd slip text. Any field that can't be read comes
  * back null so the confirm step can flag it. Returns:
- * { order, ticker, currency, price, share, date, feeParts, statedGross }
+ * { order, ticker, currency, price, share, date, feeParts, statedGross, statedTotal }
  */
 export function parseSlip(text) {
   const flat = String(text).replace(/\s+/g, ' ')
 
-  // Order + ticker: "Buy ACME" / "Sell ACME". Case-sensitive ticker (ALL CAPS)
+  // Order + ticker: "Buy IREN" / "Sell IREN". Case-sensitive ticker (ALL CAPS)
   // so prose like "your buy order" can't be mistaken for a trade.
   const om = flat.match(/\b(Buy|Sell)\s+([A-Z]{2,6})\b/)
 
@@ -74,22 +74,27 @@ export function parseSlip(text) {
  * Turn OCR'd slip text into a draft trade row plus any warnings for the user to
  * resolve in the confirm card. total_cost is the suggested share*price±fee (the
  * slip's stated total is authoritative, so it stays editable).
+ *
+ * `orderHint` is the Buy/Sell read from the slip's accent color (see color.js) —
+ * green→Buy, red→Sell. It's the primary order signal because the colour is large
+ * and unambiguous; the OCR'd "Buy/Sell" word is only the fallback.
  */
-export function slipToTrade(text) {
+export function slipToTrade(text, orderHint = null) {
   const p = parseSlip(text)
+  const order = orderHint ?? p.order
   const fee = feeFromParts(p.feeParts)
   const hasCore = p.share != null && p.price != null
   // total_cost: prefer the slip's stated Stock Amount (authoritative — the
   // displayed executed price is rounded), falling back to share*price ± fee.
   let total_cost = ''
   if (p.statedGross != null) {
-    total_cost = round2(p.order === 'Sell' ? p.statedGross - fee : p.statedGross + fee)
+    total_cost = round2(order === 'Sell' ? p.statedGross - fee : p.statedGross + fee)
   } else if (hasCore) {
-    total_cost = suggestTotalCost(p.order ?? 'Buy', p.share, p.price, fee)
+    total_cost = suggestTotalCost(order ?? 'Buy', p.share, p.price, fee)
   }
 
   const warnings = []
-  if (!p.order) warnings.push('Could not read Buy/Sell — please set it.')
+  if (!order) warnings.push('Could not read Buy/Sell — please set it.')
   if (!p.ticker) warnings.push('Could not read the ticker.')
   if (p.share == null) warnings.push('Could not read the share count.')
   if (p.price == null) warnings.push('Could not read the executed price.')
@@ -105,7 +110,7 @@ export function slipToTrade(text) {
 
   const row = {
     date: p.date ?? '',
-    order: p.order ?? 'Buy',
+    order: order ?? 'Buy',
     ticker: p.ticker ?? '',
     currency: p.currency,
     share: p.share ?? '',

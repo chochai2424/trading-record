@@ -4,12 +4,13 @@ import {
 } from 'recharts'
 import { money, signedMoney } from '../lib/format'
 
-// Theme colors (kept in sync with tailwind.config.js / CLAUDE.md section 7).
-const PROFIT = '#26A69A'
-const LOSS = '#EF5350'
-const ACCENT = '#3B82F6'
-const GRID = '#223042'
-const MUTED = '#8A97A6'
+// Dime skin colors (kept in sync with tailwind.config.js / DESIGN.md).
+const PROFIT = '#5EF490' // mint
+const LOSS = '#FF6B7A'
+const ACCENT = '#5EF490' // equity line = mint
+const GRID = 'rgba(255,255,255,0.06)'
+const ZERO = 'rgba(255,255,255,0.22)'
+const MUTED = '#9AA4A0'
 
 const reduceMotion = () =>
   typeof window !== 'undefined' &&
@@ -34,7 +35,7 @@ function PLTooltip({ active, payload, currency, valueKey, label }) {
   if (!active || !payload?.length) return null
   const v = payload[0].value
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow">
+    <div className="rounded-lg border border-border bg-bg2/95 px-3 py-2 text-xs shadow-glass backdrop-blur">
       <div className="mb-0.5 text-muted">{fmtMonth(payload[0].payload.month)}</div>
       <div className={`tabular font-medium ${v >= 0 ? 'text-profit' : 'text-loss'}`}>
         {label}: {valueKey === 'cum' ? money(v, currency) : signedMoney(v, currency)}
@@ -52,7 +53,7 @@ export function MonthlyPLChart({ data, currency }) {
         <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="month" tickFormatter={fmtMonth} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} />
         <YAxis tickFormatter={(v) => money(v, currency)} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={false} width={64} />
-        <ReferenceLine y={0} stroke={MUTED} />
+        <ReferenceLine y={0} stroke={ZERO} />
         <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} content={<PLTooltip currency={currency} valueKey="pl" label="P/L" />} />
         <Bar dataKey="pl" radius={[3, 3, 0, 0]} isAnimationActive={!reduceMotion()}>
           {data.map((d) => <Cell key={d.month} fill={d.pl >= 0 ? PROFIT : LOSS} />)}
@@ -78,9 +79,11 @@ export function EquityCurveChart({ data, currency }) {
         <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="month" tickFormatter={fmtMonth} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} />
         <YAxis tickFormatter={(v) => money(v, currency)} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={false} width={64} />
-        <ReferenceLine y={0} stroke={MUTED} />
+        <ReferenceLine y={0} stroke={ZERO} />
         <Tooltip content={<PLTooltip currency={currency} valueKey="cum" label="Cumulative" />} />
-        <Area type="monotone" dataKey="cum" stroke={ACCENT} strokeWidth={2} fill={`url(#eq-${currency})`} isAnimationActive={!reduceMotion()} />
+        <Area type="monotone" dataKey="cum" stroke={ACCENT} strokeWidth={2} fill={`url(#eq-${currency})`}
+          activeDot={{ r: 4, fill: ACCENT, stroke: '#0A0C0A', strokeWidth: 2 }}
+          isAnimationActive={!reduceMotion()} />
       </AreaChart>
     </ResponsiveContainer>
   )

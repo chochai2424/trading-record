@@ -120,9 +120,17 @@ assert.equal(feeFromParts(sell.feeParts), 0.03)
 const buyTrade = slipToTrade(buyText)
 assert.equal(buyTrade.row.total_cost, 100.02) // 99.94 + 0.08 (stated Stock Amount)
 assert.equal(buyTrade.warnings.length, 0) // clean parse, nothing to flag
+assert.equal(buyTrade.row.order, 'Buy') // no hint -> order from OCR text
 const sellTrade = slipToTrade(sellText)
 assert.equal(sellTrade.row.fee, 0.03)
 assert.equal(sellTrade.row.total_cost, 503.08) // 503.11 − 0.03
+
+// Colour hint is authoritative: it overrides the OCR'd word and flips the
+// total_cost sign (Sell subtracts the fee from the stated Stock Amount).
+const flipped = slipToTrade(buyText, 'Sell')
+assert.equal(flipped.row.order, 'Sell')
+assert.equal(flipped.row.total_cost, 99.86) // 99.94 − 0.08
+assert.equal(flipped.warnings.length, 0)
 
 console.log('calc self-check passed:', {
   totalCost: { buy: suggestTotalCost('Buy', 4.8750000, 20.50, 0.08), sell: sellSuggestion },

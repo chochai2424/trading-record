@@ -33,7 +33,7 @@ export function price(value) {
   })
 }
 
-/** ISO date -> "15 Mar 2026". */
+/** ISO date -> "31 Jul 2026". */
 export function shortDate(iso) {
   if (!iso) return '—'
   const d = new Date(iso + 'T00:00:00')

@@ -11,7 +11,7 @@ export function round2(n) {
  *   Sell -> share*price - fee   (cash in)
  *
  * NOTE: this is a *suggestion*. The broker's displayed executed price is
- * rounded (e.g. 25.00), so share*price only approximates the slip's stated
+ * rounded (e.g. 49.14), so share*price only approximates the slip's stated
  * Stock Amount / Total Credit — they can differ by a few cents. The slip's
  * stated amount is the source of truth, so `total_cost` stays user-editable
  * (and Phase 4 OCR reads it straight off the slip).

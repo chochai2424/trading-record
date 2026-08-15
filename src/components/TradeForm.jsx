@@ -75,16 +75,16 @@ export default function TradeForm({ initial, onSave, onClose, title, notice }) {
     }
   }
 
-  const field = 'w-full rounded-lg border border-border bg-bg px-3 py-2 text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/40'
-  const label = 'mb-1 block text-xs text-muted'
+  const field = 'w-full rounded-xl border border-border bg-bg2 px-3 py-2 text-text outline-none transition-colors focus:border-dime/60 focus:ring-2 focus:ring-dime/25'
+  const label = 'mb-1 block text-xs font-medium text-muted'
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-xl border border-border bg-surface p-6"
+        className="glass my-auto w-full max-w-lg p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-4 text-lg font-semibold">{title ?? (initial ? 'Edit trade' : 'Add trade')}</h3>
+        <h3 className="mb-4 text-lg font-bold">{title ?? (initial ? 'Edit trade' : 'Add trade')}</h3>
         {notice}
         <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
           <div>
@@ -101,7 +101,7 @@ export default function TradeForm({ initial, onSave, onClose, title, notice }) {
           </div>
           <div>
             <label className={label} htmlFor="ticker">Ticker</label>
-            <input id="ticker" type="text" required placeholder="ACME" value={f.ticker}
+            <input id="ticker" type="text" required placeholder="IREN" value={f.ticker}
               onChange={(e) => set('ticker', e.target.value)} className={`${field} uppercase`} />
           </div>
           <div>
@@ -113,12 +113,12 @@ export default function TradeForm({ initial, onSave, onClose, title, notice }) {
           </div>
           <div>
             <label className={label} htmlFor="share">Shares</label>
-            <input id="share" type="number" step="any" min="0" required placeholder="4.8750000" value={f.share}
+            <input id="share" type="number" step="any" min="0" required placeholder="2.7895030" value={f.share}
               onChange={(e) => set('share', e.target.value)} className={`${field} tabular`} />
           </div>
           <div>
             <label className={label} htmlFor="price">Executed price</label>
-            <input id="price" type="number" step="any" min="0" required placeholder="20.50" value={f.price}
+            <input id="price" type="number" step="any" min="0" required placeholder="35.82" value={f.price}
               onChange={(e) => set('price', e.target.value)} className={`${field} tabular`} />
           </div>
           <div>
@@ -145,12 +145,11 @@ export default function TradeForm({ initial, onSave, onClose, title, notice }) {
           {error && <p className="col-span-2 text-sm text-loss">{error}</p>}
 
           <div className="col-span-2 mt-2 flex justify-end gap-2">
-            <button type="button" onClick={onClose}
-              className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm text-muted hover:text-text">
+            <button type="button" onClick={onClose} className="btn-ghost cursor-pointer">
               Cancel
             </button>
             <button type="submit" disabled={busy}
-              className="cursor-pointer rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-50">
+              className="btn-primary cursor-pointer disabled:opacity-50">
               {busy ? 'Saving…' : 'Save trade'}
             </button>
           </div>

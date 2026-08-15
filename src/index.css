@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,6 +10,13 @@
   }
   body {
     @apply bg-bg text-text font-sans antialiased;
+    /* Ambient: mint glow top-right + faint bottom-left over near-black. */
+    background-color: #0a0c0a;
+    background-image:
+      radial-gradient(60rem 60rem at 100% -10%, rgba(94, 244, 144, 0.12), transparent 60%),
+      radial-gradient(50rem 50rem at -10% 110%, rgba(94, 244, 144, 0.05), transparent 55%);
+    background-attachment: fixed;
+    min-height: 100vh;
   }
   /* Money / numeric cells align cleanly */
   .tabular {
@@ -18,9 +25,42 @@
   }
   /* Visible keyboard focus on every interactive element (a11y). */
   :focus-visible {
-    outline: 2px solid #3B82F6;
+    outline: 2px solid #5ef490;
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Translucent glass card: hairline top-highlight + soft shadow. */
+  .glass {
+    @apply rounded-2xl border border-border bg-surface shadow-glass backdrop-blur-xl;
+  }
+  /* Primary action: mint gradient with a green glow; lifts 1px on hover. */
+  .btn-primary {
+    @apply rounded-xl bg-gradient-to-b from-dime to-dime-deep px-4 py-2 text-sm font-semibold text-bg
+      shadow-glow transition-transform hover:-translate-y-px;
+  }
+  .btn-ghost {
+    @apply rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted
+      transition-colors hover:border-dime/50 hover:text-text;
+  }
+}
+
+/* On-load / chart reveals — only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 

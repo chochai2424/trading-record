@@ -9,7 +9,13 @@ per-user isolation (Postgres RLS), a trades ledger (manual add/edit/delete),
 **in-browser slip OCR** (Tesseract.js) with an editable confirm card, realized
 **P/L per round**, a per-currency **dashboard** (KPIs, monthly P/L bar,
 cumulative equity curve, per-ticker table), and **Excel/CSV export**. A code
-review pass has been applied (see "Review notes" below).
+review pass has been applied (see "Review notes" below). The UI wears the
+**"Dime" dark/green skin** (`DESIGN.md`).
+
+**Buy vs Sell is read from the slip's accent colour** (green→Buy, red→Sell) —
+more reliable than OCR'ing the thin label. `src/lib/color.js` votes vivid green
+vs red/salmon pixels; the OCR'd word is the fallback when the colour is
+inconclusive. Runnable self-check: `node src/lib/color.js`.
 
 Run the calc + parser self-check any time with: `node src/lib/calc.test.mjs`
 — it covers total_cost, round detection, partial sells, fee assembly, the
@@ -106,8 +112,9 @@ src/
     supabase.js     Supabase client (from env; null when unconfigured)
     trades.js       all Supabase CRUD for trades (the repository layer)
     calc.js         business rules: fee, total_cost, round P/L, aggregations
-    slip.js         pure OCR-text parser -> draft trade row
-    ocr.js          browser OCR pipeline (canvas preprocess + Tesseract.js)
+    color.js        Buy/Sell from slip accent colour (self-check: node src/lib/color.js)
+    slip.js         pure OCR-text parser -> draft trade row (colour hint overrides order)
+    ocr.js          browser OCR pipeline (canvas preprocess + colour vote + Tesseract.js)
     export.js       xlsx / csv export (SheetJS)
     format.js       money / number / date display helpers
     calc.test.mjs   runnable self-check (node src/lib/calc.test.mjs)
@@ -115,7 +122,8 @@ src/
   context/AuthContext.jsx   session state + signUp/signIn/signOut
   components/
     AuthForm.jsx    email/password sign-in + sign-up
-    Layout.jsx      authenticated shell: top bar, tabs, sign-out
+    Layout.jsx      authenticated shell: sidebar nav, top bar, currency lens, sign-out
+    icons.jsx       inline SVG icon set + Dime logo mark
     TradeForm.jsx   add/edit trade + slip-confirm card (live total)
     TradeTable.jsx  presentational ledger table
     SlipUpload.jsx  upload -> OCR (progress) -> confirm flow
